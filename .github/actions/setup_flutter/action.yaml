@@ -68,6 +68,13 @@ runs:
         fi
 
         version=$(jq -r .version <<<"$release")
+        # version comes from the downloaded manifest and ends up in the
+        # GITHUB_OUTPUT, GITHUB_ENV and GITHUB_PATH lines this action writes;
+        # allow only version characters so it can't add a line of its own.
+        if [[ ! "$version" =~ ^[A-Za-z0-9._+-]+$ ]]; then
+          echo "::error::Unexpected Flutter version in the release manifest: $version"
+          exit 1
+        fi
         pub_cache="$HOME/.pub-cache"
         {
           echo "version=$version"
@@ -108,7 +115,7 @@ runs:
         ARCHIVE_SHA256: ${{ steps.resolve.outputs.sha256 }}
         SDK_DIR: ${{ steps.resolve.outputs.sdk-dir }}
         PUB_CACHE_DIR: ${{ steps.resolve.outputs.pub-cache }}
-      run: |
+      run: | # zizmor: ignore[github-env] SDK_DIR is the runner tool cache plus the version the resolve step validated; PUB_CACHE_DIR is under $HOME
         set -euo pipefail
         if [ -x "$SDK_DIR/bin/flutter" ]; then
           echo "Using cached Flutter SDK at $SDK_DIR"

@@ -31,9 +31,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Setup Flutter
-        uses: ./.github/actions/setup_flutter
+        uses: $/.github/actions/setup_flutter
         with:
           channel: stable
           cache: "true"
@@ -48,13 +49,17 @@ jobs:
 
       - name: Build Flutter Web
         working-directory: shorebird_runner
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
         run: |
-          BASE_HREF="${{ steps.pages.outputs.base_path }}/patch-runner/"
+          BASE_HREF="$PAGES_BASE_PATH/patch-runner/"
           echo "Building for base href: $BASE_HREF"
           flutter build web --release \
             --base-href "$BASE_HREF" \
-            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}" \
-            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}"
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
       - name: Prepare Pages Artifact
         run: |
