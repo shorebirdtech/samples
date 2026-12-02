@@ -37,7 +37,6 @@ jobs:
             flavors:
               - ./.github/workflows/main.yaml
               - ./.github/actions/flutter_app/**
-              - ./.github/actions/setup_flutter/**
               - flavors/**
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3

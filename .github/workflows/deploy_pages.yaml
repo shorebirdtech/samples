@@ -33,10 +33,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Setup Flutter
-        uses: $/.github/actions/setup_flutter
+      # Shorebird's Flutter, the one Shorebird customers build with.
+      - name: Setup Shorebird and Flutter
+        uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
         with:
-          channel: stable
+          flutter-version: latest
           cache: "true"
 
       - name: Configure GitHub Pages
