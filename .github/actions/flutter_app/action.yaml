@@ -10,14 +10,12 @@ inputs:
     required: false
     default: ""
     description: Globs to exclude from coverage
-  flutter_channel:
-    required: false
-    default: "stable"
-    description: The Flutter channel version to use
   flutter_version:
     required: false
-    default: ""
-    description: The Flutter version to use
+    default: "latest"
+    description: >-
+      The Shorebird Flutter version to use (e.g. 3.38.5), or latest for the
+      Flutter the current Shorebird CLI builds with
   working_directory:
     required: false
     default: "."
@@ -42,11 +40,11 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Setup Flutter
-      uses: ./.github/actions/setup_flutter
+    # Shorebird's Flutter, the one Shorebird customers build with.
+    - name: Setup Shorebird and Flutter
+      uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867 # v1.5.0
       with:
         flutter-version: ${{ inputs.flutter_version }}
-        channel: ${{ inputs.flutter_channel }}
         cache: "true"
 
     - name: Install Dependencies
