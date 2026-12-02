@@ -61,6 +61,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup Flutter
         shell: bash
         env:
@@ -118,9 +120,11 @@ jobs:
           "$RUNNER_TEMP/flutter/bin/flutter" --version
       - name: Install Dependencies
         working-directory: ${{ inputs.package_path }}
+        env:
+          SUBPACKAGES: ${{ inputs.subpackages }}
         run: |
           flutter pub get --no-example
-          for sub in ${{ inputs.subpackages }}; do
+          for sub in $SUBPACKAGES; do
             flutter pub get --no-example -C "$sub"
           done
       - working-directory: ${{ inputs.package_path }}
@@ -182,7 +186,7 @@ jobs:
           EXCLUDES: ${{ inputs.coverage_excludes }}
           MIN_COVERAGE: ${{ inputs.min_coverage }}
         run: |
-          dart pub global activate shorebird_ci 0.3.3
+          dart pub global activate shorebird_ci 0.3.4
           shorebird_ci check_coverage coverage/lcov.info --min "$MIN_COVERAGE" --exclude "$EXCLUDES"
       - name: Integration Tests
         if: inputs.has_integration_tests

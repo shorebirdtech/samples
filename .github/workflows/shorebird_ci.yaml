@@ -46,8 +46,9 @@ jobs:
         with:
           # Full history so dorny/paths-filter can diff on push events.
           fetch-depth: 0
+          persist-credentials: false
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
-      - run: dart pub global activate shorebird_ci 0.3.3
+      - run: dart pub global activate shorebird_ci 0.3.4
       - name: Verify CI coverage
         run: shorebird_ci verify
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -91,7 +92,7 @@ jobs:
   clear_skies:
     needs: changes
     if: needs.changes.outputs.clear_skies == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: clear_skies
       package_path: clear_skies
@@ -103,7 +104,7 @@ jobs:
   fastlane_demo:
     needs: changes
     if: needs.changes.outputs.fastlane_demo == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: fastlane_demo
       package_path: fastlane_demo
@@ -115,7 +116,7 @@ jobs:
   flavors:
     needs: changes
     if: needs.changes.outputs.flavors == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: flavors
       package_path: flavors
@@ -127,7 +128,7 @@ jobs:
   multi_dimensioanl_flavors:
     needs: changes
     if: needs.changes.outputs.multi_dimensioanl_flavors == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: multi_dimensioanl_flavors
       package_path: multi_dimensional_flavors
@@ -139,7 +140,7 @@ jobs:
   my_flutter_module:
     needs: changes
     if: needs.changes.outputs.my_flutter_module == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: my_flutter_module
       package_path: add_to_app/my_flutter_module
@@ -151,7 +152,7 @@ jobs:
   progressive_rollout_demo:
     needs: changes
     if: needs.changes.outputs.progressive_rollout_demo == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: progressive_rollout_demo
       package_path: progressive_rollout_demo
@@ -163,7 +164,7 @@ jobs:
   shorebird_fintech_wallet:
     needs: changes
     if: needs.changes.outputs.shorebird_fintech_wallet == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: shorebird_fintech_wallet
       package_path: shorebird_fintech_wallet
@@ -175,7 +176,7 @@ jobs:
   shorebird_runner:
     needs: changes
     if: needs.changes.outputs.shorebird_runner == 'true'
-    uses: ./.github/workflows/_shorebird_ci_flutter.yaml
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
     with:
       package_name: shorebird_runner
       package_path: shorebird_runner
@@ -183,6 +184,33 @@ jobs:
       subpackages: ""
       flutter_version: ""
       has_integration_tests: false
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    # Lints the workflows in .github/workflows for GitHub Actions
+    # security mistakes: https://docs.zizmor.sh/audits/
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install zizmor
+        run: |
+          set -euo pipefail
+          case "$RUNNER_ARCH" in
+            X64) asset=zizmor-x86_64-unknown-linux-gnu.tar.gz sha=3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 ;;
+            ARM64) asset=zizmor-aarch64-unknown-linux-gnu.tar.gz sha=aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35 ;;
+            *) echo "::error::No zizmor release for Linux $RUNNER_ARCH"; exit 1 ;;
+          esac
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/$asset" "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/$asset"
+          echo "$sha  $RUNNER_TEMP/$asset" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/zizmor"
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/zizmor"
+          echo "$RUNNER_TEMP/zizmor" >> "$GITHUB_PATH"
+      - name: Lint workflows
+        run: zizmor --offline .github/workflows
 
   required:
     name: required
@@ -197,6 +225,7 @@ jobs:
       - progressive_rollout_demo
       - shorebird_fintech_wallet
       - shorebird_runner
+      - zizmor
     runs-on: ubuntu-latest
     steps:
       - name: Check required jobs
