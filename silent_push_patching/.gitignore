@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# FCM service-account key used by tool/send_patch_push.dart. Never commit it.
+tool/service-account*.json
