@@ -49,6 +49,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     // The background handler may have written to the log while the app was
     // in the background.
     if (state == AppLifecycleState.resumed) unawaited(_reload());
+    // The activity is going away but Android may keep the process. Let the
+    // background handler end it after a download.
+    if (state == AppLifecycleState.detached) markUiStopped();
   }
 
   Future<void> _listenForPushes() async {
