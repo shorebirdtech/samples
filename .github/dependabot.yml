@@ -61,7 +61,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 5
+      default-days: 7
 
   - package-ecosystem: "pub"
     directory: "/progressive_rollout_demo"
