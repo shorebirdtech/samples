@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:silent_push_patching/src/patch_log.dart';
-import 'package:silent_push_patching/src/patch_push.dart';
+import 'package:silent_push_patching/src/updates/patch_log.dart';
+import 'package:silent_push_patching/src/updates/patch_push.dart';
 
 void main() {
   PatchLogEntry entry({int? running, int? next}) => PatchLogEntry(

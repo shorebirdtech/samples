@@ -2,27 +2,17 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
-import 'src/build_info.dart';
-import 'src/home_page.dart';
-import 'src/patch_push.dart';
+import 'src/app.dart';
+import 'src/flights/trips.dart';
+import 'src/updates/patch_push.dart';
+import 'src/updates/update_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   registerBackgroundPatchHandler();
   markUiRunning();
-  runApp(const SilentPushPatchingApp());
-}
-
-class SilentPushPatchingApp extends StatelessWidget {
-  const SilentPushPatchingApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Silent Push Patching',
-      theme: ThemeData(colorSchemeSeed: buildColor),
-      home: const HomePage(),
-    );
-  }
+  final updates = UpdateController();
+  runApp(PloverApp(trips: Trips(), updates: updates));
+  updates.start();
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
-import 'package:silent_push_patching/src/patch_downloader.dart';
-import 'package:silent_push_patching/src/patch_log.dart';
+import 'package:silent_push_patching/src/updates/patch_downloader.dart';
+import 'package:silent_push_patching/src/updates/patch_log.dart';
 
 class _FakeUpdater implements ShorebirdUpdater {
   _FakeUpdater({
