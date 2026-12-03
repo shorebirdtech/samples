@@ -14,9 +14,10 @@ shorebird patch android ──► dart run tool/send_patch_push.dart
                                    ▼
             Android starts a Flutter engine without UI in the app's process
             and runs onBackgroundPatchMessage() → ShorebirdUpdater().update()
-                                   │  patch saved to disk
+                                   │  patch saved to disk, then the handler
+                                   │  ends that process (no UI was running)
                                    ▼
-               user opens the app ──► runs the new patch straight away
+        user opens the app ──► cold start ──► runs the new patch straight away
 ```
 
 Android only. iOS has silent pushes too, but Apple throttles them and never
@@ -26,7 +27,7 @@ delivers them to an app the user force-quit; see [Limits](#limits).
 
 | File | What it does |
 |---|---|
-| [`lib/src/patch_push.dart`](lib/src/patch_push.dart) | Subscribes to the `shorebird-patches` topic and registers the background handler, a top-level `@pragma('vm:entry-point')` function. |
+| [`lib/src/patch_push.dart`](lib/src/patch_push.dart) | Subscribes to the `shorebird-patches` topic and registers the background handler, a top-level `@pragma('vm:entry-point')` function. After a download it ends the process; see [Why the handler ends the process](#why-the-handler-ends-the-process). |
 | [`lib/src/patch_downloader.dart`](lib/src/patch_downloader.dart) | Checks for a patch, awaits the download, and logs the result. Used for every trigger: app launch, push in the background, push on screen. |
 | [`lib/src/patch_log.dart`](lib/src/patch_log.dart) | Saves each check on the device, so you can see what the background handler did while the app was closed. |
 | [`tool/send_patch_push.dart`](tool/send_patch_push.dart) | Sends the data-only message through the FCM HTTP v1 API. |
@@ -46,9 +47,25 @@ Future<void> onBackgroundPatchMessage(RemoteMessage message) async {
   final updater = ShorebirdUpdater();
   if (await updater.checkForUpdate() == UpdateStatus.outdated) {
     await updater.update(); // completes once the patch is on disk
+    // ...then end the process if no UI runs in it (see below).
   }
 }
 ```
+
+### Why the handler ends the process
+
+A patch loads only when the app's process starts. After the handler returns,
+Android usually keeps the process it started for the push alive, and when the
+user opens the app, Android reuses that process. On a test emulator, opening
+the app 12 seconds after the download still ran the old code, and only the
+launch after that ran the patch.
+
+So after a download, the handler ends its process with `exit(0)`, two seconds
+after returning so firebase_messaging can mark the message handled first. The
+next open is a cold start and runs the patch. It does this only when no UI runs
+in the process: the UI isolate registers a port with `IsolateNameServer`, which
+every isolate in the process can see, and removes it when the activity is
+destroyed. If the app is open, the patch runs on the next cold start as usual.
 
 ## Setup
 
@@ -82,9 +99,10 @@ only runs in release builds.
    [`lib/src/build_info.dart`](lib/src/build_info.dart), then
    `shorebird patch android`.
 4. **Push.** `dart run tool/send_patch_push.dart`.
-5. **Open the app.** The banner shows the patch straight away. The log shows
-   **Push, app closed or in background: Downloaded patch 1** from before you
-   opened it.
+5. **Open the app**, as soon as you like. The banner shows the patch straight
+   away. The log shows two entries from before you opened it: **Downloaded
+   patch 1** and **Ended the background process so the next open starts on
+   patch 1**.
 
 For contrast, skip step 4: the first launch still shows the release, and the
 log shows **App opened: Downloaded patch 1. It runs on the next cold start.**
@@ -104,11 +122,10 @@ log shows **App opened: Downloaded patch 1. It runs on the next cold start.**
 - **Time limit.** Android gives the background handler about 20 seconds.
   Patches are usually small, but a large one on a slow network may not finish.
   The next launch's check picks it up.
-- **The process may stay alive.** After the handler finishes, Android often
-  keeps the app's process cached. A patch is picked when the process starts,
-  so if the user opens the app while that process is still alive, they get
-  the patch one launch later. The status card's **Next cold start** row and
-  the log show when this happens.
+- **App in the background.** If the user left the app in the background
+  (not swiped away), its UI is still in the process, so the handler doesn't
+  end it. Returning to the app resumes the old code; the patch runs on the
+  next cold start. The status card's **Next cold start** row shows this.
 - **Fleet-wide pushes.** Every device downloads at once. For a large user
   base, add a random delay in the handler or split users across topics.
 - **iOS** (not covered here): a silent push (`content-available: 1`,
