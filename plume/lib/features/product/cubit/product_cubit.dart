@@ -71,6 +71,8 @@ class ProductCubit extends Cubit<ProductState> {
     emit(state.copyWith(status: ProductStatus.loading));
     try {
       final product = await _catalog.productById(productId);
+      // The page may have closed while the request was in flight.
+      if (isClosed) return;
       if (product == null) {
         emit(state.copyWith(status: ProductStatus.notFound));
         return;
@@ -79,6 +81,7 @@ class ProductCubit extends Cubit<ProductState> {
         _catalog.reviewsFor(productId),
         _catalog.related(product),
       ]);
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ProductStatus.ready,
@@ -88,6 +91,7 @@ class ProductCubit extends Cubit<ProductState> {
         ),
       );
     } on NetworkException {
+      if (isClosed) return;
       emit(state.copyWith(status: ProductStatus.failure));
     }
   }

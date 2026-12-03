@@ -128,9 +128,21 @@ class CartCubit extends Cubit<CartState> {
   }
 
   /// Puts back a line removed by mistake (the "Undo" in the snackbar).
+  ///
+  /// If the same product and colour was added again in the meantime, the
+  /// quantities are merged into that line rather than adding a second one.
   Future<void> restore(CartItem item, int index) {
-    final items = [...state.items]
-      ..insert(index.clamp(0, state.items.length), item);
+    final items = [...state.items];
+    final existing = items.indexWhere((i) => i.key == item.key);
+    if (existing == -1) {
+      items.insert(index.clamp(0, items.length), item);
+    } else {
+      final merged = (items[existing].quantity + item.quantity).clamp(
+        1,
+        maxQuantity,
+      );
+      items[existing] = items[existing].copyWith(quantity: merged);
+    }
     return _update(state.copyWith(items: items));
   }
 

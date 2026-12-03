@@ -34,16 +34,18 @@ fix it.
 
 1. Install the [Shorebird CLI](https://docs.shorebird.dev/getting-started/)
    and run `shorebird login`.
-2. From this directory, create the Shorebird app:
+2. `shorebird.yaml` is already committed, with the team's `app_id` and
+   `auto_update: false` (so the in-app banner, not a silent background
+   download, drives the update where the audience can see it). If you have
+   access to that Shorebird app, skip to step 4.
+3. Otherwise, create your own Shorebird app from this directory:
 
    ```sh
-   shorebird init
+   shorebird init --force
    ```
 
-   This adds `shorebird.yaml` (with your `app_id`) and lists it under
-   `flutter: assets:` in `pubspec.yaml`.
-3. In `shorebird.yaml`, turn off background updates so the in-app banner
-   drives the update where the audience can see it:
+   `--force` replaces the committed `app_id` with yours. It also rewrites
+   `shorebird.yaml`, so set `auto_update: false` in it again:
 
    ```yaml
    auto_update: false
@@ -99,7 +101,8 @@ shorebird patch android
 with **Update available**. Tap **Install**, then **Restart** and follow the
 steps: close Plume from the app switcher and reopen it.
 
-**6. Show the fix.** App updates now shows **Running patch: Patch #1**, and
+**6. Show the fix.** App updates now shows **Running patch: Patch #1** (a
+higher number if you've repeated the demo on this release), and
 the bag (it kept your items) shows:
 
 ```
@@ -116,9 +119,8 @@ The patch goes to every install of release 1.0.0+1. To show the bug again:
 1. Roll the patch back in the [Shorebird console](https://console.shorebird.dev).
    Otherwise a fresh install downloads it again.
 2. Uninstall Plume from the phone. This clears the downloaded patch.
-3. Reinstall the release. A copy of the release APK is on the phone: open
-   **Files → Downloads → plume-1.0.0+1.apk** and tap **Install**. From a Mac,
-   `shorebird preview` does the same.
+3. Reinstall the release with `shorebird preview` from a computer with the
+   phone connected.
 4. Undo the fix in your working copy, so the next patch you make is the fix
    again.
 

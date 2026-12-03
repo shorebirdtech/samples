@@ -202,6 +202,8 @@ class _CartLine extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.removedFromCart(item.product.name)),
+          // A snackbar with an action persists by default; let Undo time out.
+          persist: false,
           action: SnackBarAction(
             label: l10n.undo,
             onPressed: () => unawaited(cubit.restore(item, index)),

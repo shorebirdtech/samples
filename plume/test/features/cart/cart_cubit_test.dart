@@ -102,6 +102,19 @@ void main() {
     );
 
     blocTest<CartCubit, CartState>(
+      'restore merges into a line that was added back in the meantime',
+      build: build,
+      seed: () => CartState(status: CartStatus.ready, items: [item(p)]),
+      act: (cubit) async {
+        final removed = cubit.state.items.single;
+        await cubit.remove(removed);
+        await cubit.add(p, colorName: removed.colorName, quantity: 2);
+        await cubit.restore(removed, 0);
+      },
+      verify: (cubit) => expect(cubit.state.items, [item(p, quantity: 3)]),
+    );
+
+    blocTest<CartCubit, CartState>(
       'applyPromo stores a valid code',
       setUp: () =>
           when(() => promotions.redeem('save10'))

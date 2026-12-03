@@ -56,7 +56,20 @@ class _ProductViewState extends State<ProductView> {
   final GlobalKey<State<StatefulWidget>> _cartKey = GlobalKey();
   bool _expanded = false;
 
+  /// True while the fly-to-cart animation runs, so a double tap adds once.
+  bool _adding = false;
+
   Future<void> _addToCart(ProductState state) async {
+    if (_adding) return;
+    _adding = true;
+    try {
+      await _addToCartOnce(state);
+    } finally {
+      _adding = false;
+    }
+  }
+
+  Future<void> _addToCartOnce(ProductState state) async {
     final product = state.product!;
     final cart = context.read<CartCubit>();
     final messenger = ScaffoldMessenger.of(context);
@@ -79,6 +92,9 @@ class _ProductViewState extends State<ProductView> {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.addedToCart(product.name)),
+          // A snackbar with an action persists by default; this one is a
+          // confirmation, so let it time out.
+          persist: false,
           action: SnackBarAction(
             label: l10n.viewCart,
             onPressed: () => rootNavigatorKey.currentContext?.go(Routes.cart),
