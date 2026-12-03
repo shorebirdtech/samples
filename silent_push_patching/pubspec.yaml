@@ -2,7 +2,7 @@ name: silent_push_patching
 description: "Downloads Shorebird patches in the background when a data-only FCM message arrives"
 publish_to: "none"
 
-version: 1.0.1+2
+version: 1.1.0+3
 
 environment:
   sdk: ^3.13.2
