@@ -1,4 +1,7 @@
-# Silent Push Patching
+# Silent Push Patching: Plover Air
+
+**Plover Air** is a flights app (trips, boarding pass, flight status and a
+loyalty profile) that gets Shorebird patches to users before they open it.
 
 A Shorebird app normally downloads a new patch while the user has the app open,
 and runs it on the launch after that. So the first launch after you publish a
@@ -20,6 +23,13 @@ shorebird patch android ──► dart run tool/send_patch_push.dart
         user opens the app ──► cold start ──► runs the new patch straight away
 ```
 
+Why it matters for an airline: people open a boarding-pass app once, at the
+gate. Release 1.1.0 shows the boarding time in UTC instead of the departure
+airport's local time (boarding at 02:10 for an 08:25 departure). With this
+sample, the fix reaches the passenger's phone overnight, and the first time they
+open the app at the gate, the time is right. [DEMO.md](DEMO.md) is the demo
+script.
+
 Android only. iOS has silent pushes too, but Apple throttles them and never
 delivers them to an app the user force-quit; see [Limits](#limits).
 
@@ -27,13 +37,15 @@ delivers them to an app the user force-quit; see [Limits](#limits).
 
 | File | What it does |
 |---|---|
-| [`lib/src/patch_push.dart`](lib/src/patch_push.dart) | Subscribes to the `shorebird-patches` topic and registers the background handler, a top-level `@pragma('vm:entry-point')` function. After a download it ends the process; see [Why the handler ends the process](#why-the-handler-ends-the-process). |
-| [`lib/src/patch_downloader.dart`](lib/src/patch_downloader.dart) | Checks for a patch, awaits the download, and logs the result. Used for every trigger: app launch, push in the background, push on screen. |
-| [`lib/src/patch_log.dart`](lib/src/patch_log.dart) | Saves each check on the device, so you can see what the background handler did while the app was closed. |
+| [`lib/src/updates/patch_push.dart`](lib/src/updates/patch_push.dart) | Subscribes to the `shorebird-patches` topic and registers the background handler, a top-level `@pragma('vm:entry-point')` function. After a download it ends the process; see [Why the handler ends the process](#why-the-handler-ends-the-process). |
+| [`lib/src/updates/patch_downloader.dart`](lib/src/updates/patch_downloader.dart) | Checks for a patch, awaits the download, and logs the result. Used for every trigger: app launch, push in the background, push on screen. |
+| [`lib/src/updates/patch_log.dart`](lib/src/updates/patch_log.dart) | Saves each check on the device. **Profile → App updates** shows them, including what the background handler did while the app was closed. |
+| [`lib/src/updates/update_controller.dart`](lib/src/updates/update_controller.dart) | Runs the check on launch and listens for pushes while the app is open. |
+| [`lib/src/flights/flight_times.dart`](lib/src/flights/flight_times.dart) | Formats flight times. The demo bug is here, marked `TODO(Demo)`. |
 | [`tool/send_patch_push.dart`](tool/send_patch_push.dart) | Sends the data-only message through the FCM HTTP v1 API. |
 
 `shorebird.yaml` sets `auto_update: false` so that every download goes through
-`PatchDownloader` and shows up in the log with what triggered it. The app checks
+`PatchDownloader` and shows up in App updates with what triggered it. The app checks
 on every launch itself, so it behaves like the default. In your own app you can
 keep `auto_update: true` and just add the background handler.
 
@@ -86,26 +98,8 @@ sending it.
 
 ## Demo
 
-Use a real Android device or an emulator with Google Play services. Shorebird
-only runs in release builds.
-
-1. **Release.** `shorebird release android`, then install it:
-   `shorebird preview` (or `adb install` the APK from
-   `build/app/outputs/flutter-apk/`). Open the app once so it subscribes to
-   the topic. The banner says **Release 1.0.0**.
-2. **Close the app.** Swipe it away from Recents. Don't use **Force stop** in
-   Settings: Android delivers no FCM messages to a force-stopped app.
-3. **Patch.** Change `buildLabel` and `buildColor` in
-   [`lib/src/build_info.dart`](lib/src/build_info.dart), then
-   `shorebird patch android`.
-4. **Push.** `dart run tool/send_patch_push.dart`.
-5. **Open the app**, as soon as you like. The banner shows the patch straight
-   away. The log shows two entries from before you opened it: **Downloaded
-   patch 1** and **Ended the background process so the next open starts on
-   patch 1**.
-
-For contrast, skip step 4: the first launch still shows the release, and the
-log shows **App opened: Downloaded patch 1. It runs on the next cold start.**
+See [DEMO.md](DEMO.md): release with the bug, close the app, publish the fix,
+send the push, and open the app on the fixed boarding pass.
 
 ## Limits
 
@@ -125,7 +119,7 @@ log shows **App opened: Downloaded patch 1. It runs on the next cold start.**
 - **App in the background.** If the user left the app in the background
   (not swiped away), its UI is still in the process, so the handler doesn't
   end it. Returning to the app resumes the old code; the patch runs on the
-  next cold start. The status card's **Next cold start** row shows this.
+  next cold start. **Next start** in App updates shows this.
 - **Fleet-wide pushes.** Every device downloads at once. For a large user
   base, add a random delay in the handler or split users across topics.
 - **iOS** (not covered here): a silent push (`content-available: 1`,
