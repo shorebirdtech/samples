@@ -24,6 +24,7 @@ dev_dependencies:
   # Used only by tool/send_patch_push.dart, which runs on your machine.
   googleapis_auth: ^2.4.0
   http: ^1.6.0
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true
