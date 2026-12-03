@@ -14,6 +14,7 @@ Below is a list of the available samples. Each directory contains a specific use
 | [**Multi-Dimensional Flavors**](./multi_dimensional_flavors) | A more advanced setup showcasing Shorebird with multiple, multi-dimensional flavors on Android. |
 | [**Add-to-App**](./add_to_app) | Shows how to seamlessly patch a Shorebird Flutter module embedded inside a native Android or iOS application. |
 | [**Progressive Rollout Demo**](./progressive_rollout_demo) | Illustrates how to mitigate risk by performing percentage-based patch rollouts using Shorebird tracks. |
+| [**Silent Push Patching**](./silent_push_patching) | Downloads a new patch in the background when a data-only FCM message arrives, so users run it on their next launch (Android). |
 | [**Shorebird Fintech Wallet**](./shorebird_fintech_wallet) | An enterprise-grade example of a logic-level hotfix using a decoupled Reactive Store + BLoC architecture. |
 | [**Clear Skies**](./clear_skies) | A beautifully designed, premium weather application with dynamic glassmorphic UI. |
 | [**Fastlane Demo**](./fastlane_demo) | Shows how to release and patch an iOS app from [fastlane](https://fastlane.tools/) with the `fastlane-plugin-shorebird` plugin. |
