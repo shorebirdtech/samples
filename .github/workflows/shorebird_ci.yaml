@@ -41,6 +41,7 @@ jobs:
       progressive_rollout_demo: ${{ steps.filter.outputs.progressive_rollout_demo }}
       shorebird_fintech_wallet: ${{ steps.filter.outputs.shorebird_fintech_wallet }}
       shorebird_runner: ${{ steps.filter.outputs.shorebird_runner }}
+      silent_push_patching: ${{ steps.filter.outputs.silent_push_patching }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,6 +89,10 @@ jobs:
               - .github/workflows/_shorebird_ci_flutter.yaml
               - .github/workflows/shorebird_ci.yaml
               - shorebird_runner/**
+            silent_push_patching:
+              - .github/workflows/_shorebird_ci_flutter.yaml
+              - .github/workflows/shorebird_ci.yaml
+              - silent_push_patching/**
 
   clear_skies:
     needs: changes
@@ -185,6 +190,18 @@ jobs:
       flutter_version: ""
       has_integration_tests: false
 
+  silent_push_patching:
+    needs: changes
+    if: needs.changes.outputs.silent_push_patching == 'true'
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
+    with:
+      package_name: silent_push_patching
+      package_path: silent_push_patching
+      has_unit_tests: true
+      subpackages: ""
+      flutter_version: ""
+      has_integration_tests: false
+
   zizmor:
     name: zizmor
     runs-on: ubuntu-latest
@@ -225,6 +242,7 @@ jobs:
       - progressive_rollout_demo
       - shorebird_fintech_wallet
       - shorebird_runner
+      - silent_push_patching
       - zizmor
     runs-on: ubuntu-latest
     steps:
