@@ -46,8 +46,15 @@ class PatchDownloader {
     try {
       switch (await _updater.checkForUpdate()) {
         case UpdateStatus.outdated:
+          final before = await _readPatch(_updater.readNextPatch);
           await _updater.update();
           final next = await _readPatch(_updater.readNextPatch);
+          // update() also returns normally when another download is already
+          // running, e.g. the background handler's while the app opens.
+          if (next == null || next == before) {
+            return 'No patch downloaded. Another download may still be '
+                'running.';
+          }
           return 'Downloaded patch $next. It runs on the next cold start.';
         case UpdateStatus.restartRequired:
           return 'A patch is already downloaded. It runs on the next cold '

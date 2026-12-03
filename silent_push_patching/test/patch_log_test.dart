@@ -46,6 +46,14 @@ void main() {
     expect(entries.last.result, 'result 5');
   });
 
+  test('keeps both entries when two isolates write at once', () async {
+    await Future.wait([log.add(entry(1)), log.add(entry(2))]);
+
+    final results = (await log.read()).map((e) => e.result);
+
+    expect(results, unorderedEquals(['result 1', 'result 2']));
+  });
+
   test('clear removes everything', () async {
     await log.add(entry(1));
     await log.clear();

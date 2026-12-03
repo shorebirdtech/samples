@@ -79,6 +79,12 @@ in the process: the UI isolate registers a port with `IsolateNameServer`, which
 every isolate in the process can see, and removes it when the activity is
 destroyed. If the app is open, the patch runs on the next cold start as usual.
 
+`main()` registers that port before anything else, but there's still a gap of
+a few hundred milliseconds while the engine starts. If the user taps the app at
+the exact moment the two-second timer fires, the app can close as it opens. A
+production app could close the gap natively, by checking for a started
+activity before exiting.
+
 ## Setup
 
 The sample is wired to the Firebase project `shorebird-silent-push-demo` and

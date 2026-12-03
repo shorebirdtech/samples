@@ -22,9 +22,9 @@ import 'dart:io';
 import 'package:googleapis_auth/auth_io.dart';
 import 'package:http/http.dart' as http;
 
-// Must match patchTopic and patchMessageType in lib/src/patch_push.dart. They
-// are repeated here because that file imports Flutter, which `dart run` can't
-// load.
+// Must match patchTopic and patchMessageType in
+// lib/src/updates/patch_push.dart. They are repeated here because that file
+// imports Flutter, which `dart run` can't load.
 const _defaultTopic = 'shorebird-patches';
 const _messageType = 'shorebird_patch';
 const _defaultProject = 'shorebird-silent-push-demo';

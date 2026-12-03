@@ -84,7 +84,10 @@ ReceivePort? _uiPort;
 
 bool get _uiRunning => IsolateNameServer.lookupPortByName(_uiPortName) != null;
 
-/// Marks the app's UI as running in this process. Call from `main`.
+/// Marks the app's UI as running in this process. Call first thing in
+/// `main`, before any `await`, so the window in which the background handler
+/// could end a process the user is opening is only the engine's start-up.
+/// It needs no binding or plugin, only `dart:ui`.
 void markUiRunning() {
   final port = _uiPort ??= ReceivePort();
   IsolateNameServer.removePortNameMapping(_uiPortName);

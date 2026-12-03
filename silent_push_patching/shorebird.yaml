@@ -9,7 +9,7 @@
 app_id: fbe30bb8-4cab-40a9-a775-386136d41fc5
 
 # The engine's own check on launch is turned off so every download in this
-# sample goes through lib/src/patch_downloader.dart and shows up in the
-# on-screen log with what triggered it (app launch, or a push message).
+# sample goes through lib/src/updates/patch_downloader.dart and shows up in the
+# Profile > App updates with what triggered it (app launch, or a push message).
 # The app still checks on every launch, so it behaves like the default.
 auto_update: false

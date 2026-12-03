@@ -86,6 +86,21 @@ void main() {
     },
   );
 
+  test('does not claim a download when update() returns without one', () async {
+    // update() returns normally when another download is already running.
+    final updater = _FakeUpdater(
+      status: UpdateStatus.outdated,
+      current: 2,
+      next: 2,
+      downloadable: 2,
+    );
+
+    final (entry, _) = await run(updater, PatchTrigger.appLaunch);
+
+    expect(updater.updateCalls, 1);
+    expect(entry.result, startsWith('No patch downloaded'));
+  });
+
   test('does not download when up to date', () async {
     final updater = _FakeUpdater(current: 3, next: 3);
 

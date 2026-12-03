@@ -8,10 +8,12 @@ import 'src/updates/patch_push.dart';
 import 'src/updates/update_controller.dart';
 
 Future<void> main() async {
+  // First, before any await: if a patch push's background handler is about
+  // to end this process, this tells it the app is opening.
+  markUiRunning();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   registerBackgroundPatchHandler();
-  markUiRunning();
   final updates = UpdateController();
   runApp(PloverApp(trips: Trips(), updates: updates));
   updates.start();
