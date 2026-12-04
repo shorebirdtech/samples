@@ -78,6 +78,13 @@ updates:
       default-days: 7
 
   - package-ecosystem: "pub"
+    directory: "/silent_push_patching"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "pub"
     directory: "/shorebird_runner"
     schedule:
       interval: "weekly"
