@@ -38,6 +38,7 @@ jobs:
       flavors: ${{ steps.filter.outputs.flavors }}
       multi_dimensioanl_flavors: ${{ steps.filter.outputs.multi_dimensioanl_flavors }}
       my_flutter_module: ${{ steps.filter.outputs.my_flutter_module }}
+      plume: ${{ steps.filter.outputs.plume }}
       progressive_rollout_demo: ${{ steps.filter.outputs.progressive_rollout_demo }}
       shorebird_fintech_wallet: ${{ steps.filter.outputs.shorebird_fintech_wallet }}
       shorebird_runner: ${{ steps.filter.outputs.shorebird_runner }}
@@ -77,6 +78,10 @@ jobs:
               - .github/workflows/_shorebird_ci_flutter.yaml
               - .github/workflows/shorebird_ci.yaml
               - add_to_app/my_flutter_module/**
+            plume:
+              - .github/workflows/_shorebird_ci_flutter.yaml
+              - .github/workflows/shorebird_ci.yaml
+              - plume/**
             progressive_rollout_demo:
               - .github/workflows/_shorebird_ci_flutter.yaml
               - .github/workflows/shorebird_ci.yaml
@@ -149,6 +154,18 @@ jobs:
     with:
       package_name: my_flutter_module
       package_path: add_to_app/my_flutter_module
+      has_unit_tests: true
+      subpackages: ""
+      flutter_version: ""
+      has_integration_tests: false
+
+  plume:
+    needs: changes
+    if: needs.changes.outputs.plume == 'true'
+    uses: $/.github/workflows/_shorebird_ci_flutter.yaml
+    with:
+      package_name: plume
+      package_path: plume
       has_unit_tests: true
       subpackages: ""
       flutter_version: ""
@@ -239,6 +256,7 @@ jobs:
       - flavors
       - multi_dimensioanl_flavors
       - my_flutter_module
+      - plume
       - progressive_rollout_demo
       - shorebird_fintech_wallet
       - shorebird_runner
