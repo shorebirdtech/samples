@@ -11,7 +11,7 @@ dependencies:
   equatable: ^3.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   flutter_localizations:
     sdk: flutter
   go_router: ^18.1.4
