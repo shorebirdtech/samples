@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1004158835385",
+    "project_id": "shorebird-silent-push-demo",
+    "storage_bucket": "shorebird-silent-push-demo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1004158835385:android:241d47f545371057a21968",
+        "android_client_info": {
+          "package_name": "dev.shorebird.silent_push_patching"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBf1w1VavtqpY67U0CIbbJSRbRXWhNz-Cw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
