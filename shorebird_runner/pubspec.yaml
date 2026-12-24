@@ -19,7 +19,7 @@ dependencies:
   http: ^1.2.2
 
   # Architecture & State Management
-  flutter_bloc: ^9.1.2
+  flutter_bloc: ^9.1.4
   bloc: ^9.2.3
   equatable: ^3.0.0
   material_ui: ^1.11.1
