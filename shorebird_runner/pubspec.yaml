@@ -22,7 +22,7 @@ dependencies:
   flutter_bloc: ^9.1.4
   bloc: ^9.2.3
   equatable: ^3.0.0
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
