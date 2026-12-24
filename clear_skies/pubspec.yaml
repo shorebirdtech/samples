@@ -40,7 +40,7 @@ dependencies:
   geolocator: ^14.2.0
   geocoding: ^5.1.0
 
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
