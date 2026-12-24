@@ -16,7 +16,7 @@ dependencies:
   # High score persistence (localStorage on web)
   shared_preferences: ^2.5.6
   # Networking (Supabase REST API for OSS lead capture)
-  http: ^1.2.2
+  http: ^1.7.0
 
   # Architecture & State Management
   flutter_bloc: ^9.1.4
