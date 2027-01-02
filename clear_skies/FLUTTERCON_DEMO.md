@@ -15,10 +15,12 @@ This guide provides step-by-step instructions for the team on stage to execute t
    ```
 
 2. **Install the Buggy Release APK**
-   We have already pre-built the Shorebird release containing the intentional bugs and pushed it to the repository. The APK is located specifically at `samples/clear_skies/output/app-release.apk`. 
+   We have already pre-built the Shorebird release containing the intentional bugs and attached it to the [Clear Skies demo release](https://github.com/shorebirdtech/samples/releases/tag/clear-skies-v0.0.1) on GitHub.
    
-   You can either drag and drop this file into your emulator, or install it via terminal:
+   Download it before you go on stage (58 MB), then either drag and drop it into your emulator, or install it via terminal:
    ```bash
+   curl -fL --create-dirs -o output/app-release.apk https://github.com/shorebirdtech/samples/releases/download/clear-skies-v0.0.1/app-release.apk
+
    # Make sure your device/emulator is connected
    adb install output/app-release.apk
    ```
